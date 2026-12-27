@@ -1,0 +1,110 @@
+@import "tailwindcss";
+@import "@fontsource-variable/newsreader";
+@import "@fontsource-variable/hanken-grotesk";
+
+/* Design tokens. Use these names, never raw colours. */
+@theme {
+  --font-sans: "Hanken Grotesk Variable", "Segoe UI", Arial, sans-serif;
+  --font-display: "Newsreader Variable", Georgia, serif;
+
+  --color-canvas: #fbf9f4;
+  --color-paper: #ffffff;
+  --color-stone: #f4eee3;
+  --color-line: #e6dfd2;
+  --color-line-strong: #cfc7b6;
+  --color-field: #998e79;
+
+  --color-ink: #121744;
+  --color-ink-2: #423c63;
+  --color-ink-3: #5f6080;
+
+  --color-navy: #0b1035;
+  --color-navy-2: #1e2452;
+  --color-mist: #cfc7b6;
+
+  --color-gold: #8c6b24;
+  --color-gold-deep: #745620;
+  --color-gold-light: #d6b46e;
+
+  --color-danger: #953434;
+  --color-danger-bg: #f9ebe9;
+  --color-warn: #9e5a0c;
+  --color-warn-bg: #fbeedf;
+  /* The site has no success colour; this one is an addition for paid and confirmed states. */
+  --color-good: #2c5f45;
+  --color-good-bg: #e9f0e8;
+
+  --shadow-card: 0 1px 2px #1217440d;
+  --shadow-lift: 0 20px 24px -4px #12174414, 0 8px 8px -4px #12174408;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+
+  --animate-rise: rise 0.45s ease-out backwards;
+}
+
+@layer base {
+  html { background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-sans); scroll-padding-top: 6rem; }
+  body { margin: 0; min-width: 320px; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; line-height: 1.2; text-wrap: balance; }
+  button, [role="tab"], summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; }
+  .on-navy :focus-visible, .on-navy:focus-visible { outline-color: var(--color-gold-light); }
+  /* A dialog keeps the browser's focus trap; this only softens how it arrives. It closes at once:
+     a delayed close leaves the page blocked, and what is typed straight afterwards is lost. */
+  dialog[open] { animation: pop 0.22s ease-out backwards; }
+  dialog[open]::backdrop { animation: fade 0.22s ease-out backwards; }
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after, ::backdrop { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+/* Words never fade in: text is at full contrast from the first frame, only its position eases. */
+@keyframes rise { from { transform: translateY(14px); } }
+@keyframes fade { from { opacity: 0; } }
+/* No fading on arrival: the words of a dialog are readable from the first frame. */
+@keyframes pop { from { transform: translateY(14px) scale(0.97); } }
+@keyframes settle { from { transform: scale(1.08); } }
+@keyframes grow { from { width: 0; } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* Effects that cost paint time on long pages are kept for larger screens, so a phone on a slow
+   connection shows the trip's numbers as quickly as before. */
+@media (width >= 48rem) {
+  :root { --shadow-card: 0 1px 2px #1217440d, 0 8px 24px -12px #12174429; }
+  body { background: linear-gradient(180deg, var(--color-stone) 0, var(--color-canvas) 40rem) no-repeat, var(--color-canvas); }
+  .page-in { animation: var(--animate-rise); }
+}
+
+@layer components {
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-gold-light px-5 py-2.5 text-base font-semibold text-navy shadow-card transition duration-150 hover:-translate-y-px hover:bg-navy hover:text-canvas hover:shadow-lift active:translate-y-0 active:shadow-card disabled:translate-y-0 disabled:opacity-55 disabled:hover:bg-gold-light disabled:hover:text-navy; }
+  .btn-quiet { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-line-strong bg-paper px-3.5 py-2 text-sm font-semibold text-ink transition duration-150 hover:border-navy hover:bg-navy hover:text-canvas active:translate-y-px disabled:opacity-55 disabled:hover:border-line-strong disabled:hover:bg-paper disabled:hover:text-ink; }
+  .btn-danger { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-danger bg-paper px-3.5 py-2 text-sm font-semibold text-danger transition duration-150 hover:bg-danger-bg active:translate-y-px disabled:opacity-55; }
+  .link { @apply font-semibold text-gold-deep underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-gold; }
+  .card { @apply rounded-2xl border border-line bg-paper p-5 shadow-card sm:p-6; }
+  /* Initials and counts are drawn by CSS, so a name is never repeated in the page text. */
+  .avatar::before { content: attr(data-initials); }
+  .ring-fill { transition: stroke-dasharray 0.6s ease-out; }
+  /* For cards that lead somewhere. */
+  .lift { @apply transition duration-200 hover:-translate-y-1 hover:shadow-lift; }
+  /* Items of a grid arrive one after another. */
+  .stagger > * { animation: var(--animate-rise); }
+  .stagger > :nth-child(2) { animation-delay: 60ms; }
+  .stagger > :nth-child(3) { animation-delay: 120ms; }
+  .stagger > :nth-child(4) { animation-delay: 180ms; }
+  .stagger > :nth-child(n + 5) { animation-delay: 240ms; }
+  .rise { animation: var(--animate-rise); }
+  .kenburns { animation: settle 1.6s ease-out backwards; }
+  /* Dark behind the words, clear where there are none. On a narrow screen the words span the width. */
+  .shade { background: linear-gradient(180deg, #0b1035b8 0%, #0b1035a6 100%); }
+  @media (width >= 48rem) { .shade { background: linear-gradient(90deg, #0b1035eb 0%, #0b1035b3 42%, #0b10351f 100%); } }
+  .skeleton { border-radius: var(--radius-md); background: linear-gradient(90deg, var(--color-stone) 30%, #fbf9f4 50%, var(--color-stone) 70%) 0 0 / 200% 100%; animation: shimmer 1.4s linear infinite; }
+  .bar { animation: grow 0.7s ease-out backwards; transition: width 0.4s ease-out; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.12em] text-gold-deep; }
+  .field { @apply min-h-11 w-full rounded-lg border border-field bg-paper px-3 py-2 text-base text-ink shadow-card placeholder:text-ink-3 disabled:bg-stone; }
+  .field[aria-invalid="true"] { @apply border-danger; }
+  .label { @apply mb-1.5 block text-sm font-semibold text-ink; }
+  .hint { @apply text-sm text-ink-3; }
+  .money { font-variant-numeric: tabular-nums; }
+}

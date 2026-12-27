@@ -1,0 +1,52 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.mail/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Node.js
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Databases and backups
+*.db
+*.sqlite3
+*.dump
+*.backup
+backups/
+
+# Documents, media and generated reports
+*.pdf
+*.doc
+*.docx
+*.ppt
+*.pptx
+*.xls
+*.xlsx
+*.mp4
+*.mov
+*.zip
+~$*
+reports/
+allure-results/
+allure-report/
+playwright-report/
+test-results/
+.playwright/
+
+# Editor and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
