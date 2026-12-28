@@ -98,6 +98,8 @@ backend\.venv\Scripts\python.exe scripts\dev.py demo
 Open http://localhost:4180. Stop with Ctrl+C, then `scripts\dev.py stop` to stop PostgreSQL.
 Passwords and keys are generated on your machine, outside the repository. The demo password is printed as a file
 location when the site is ready. If port 5433 is taken, set `GOLFTRIP_PG_PORT` before the first run.
+The site uses ports 4180 and 8010. If either is in use, for example by a copy that is already running, the start
+stops and says so, before building or changing anything.
 
 ### Option B: Docker PostgreSQL (Windows, macOS, Linux)
 
@@ -110,7 +112,7 @@ cd backend
 python -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m alembic upgrade head
-DEMO_PASSWORD='choose-12-or-more-characters' .venv/bin/python -m app.demo.seed
+DEMO_PASSWORD='choose-15-or-more-characters' .venv/bin/python -m app.demo.seed
 ```
 
 In PowerShell, set the password first: `$env:DEMO_PASSWORD='...'; .venv\Scripts\python.exe -m app.demo.seed`.
@@ -139,6 +141,55 @@ The seed creates three fictional trips with made-up people, courses and prices. 
 | demo.gale | Guest |
 | demo.spencer | Spectator |
 | demo.sofia | Operations |
+
+## Scottsdale demonstration: one complete trip
+
+`scripts/seed_scottsdale.py` builds a full worked example through the application's own API, so every total, vote,
+balance and score is calculated by the app. All people, places, prices and courses are made up.
+
+- **Elite Golf Club**, with twelve golfers, house rules and preferences.
+- **Scottsdale Golf Getaway 2027**, taken from invitation to a closed archive: five voting methods, a four-day plan,
+  rooms and vehicles, $12,000 of costs and payments, three 18-hole rounds covering all six games, photographs and a recap.
+- **Scottsdale Golf Getaway 2027 (Planning Copy)**, left in planning, with open votes, an overdue deposit and a payment
+  waiting to be confirmed, so the workflows can be shown live.
+
+**Windows (Option A).** Start the application on a database of its own and leave it running:
+
+```powershell
+backend\.venv\Scripts\python.exe scripts\dev.py demo golftrip_demo
+```
+
+In a second terminal, add the Scottsdale trips, then read the generated demo password:
+
+```powershell
+backend\.venv\Scripts\python.exe scripts\dev.py run python scripts\seed_scottsdale.py golftrip_demo
+Select-String DEMO_PASSWORD "$env:LOCALAPPDATA\GolfTripDevPostgres\dev.env"
+```
+
+**Docker (Option B).** After the database is migrated, run this from the repository root. The last argument is the
+database name from `.env`, and the password must have at least 15 characters. Then start the three processes as above.
+
+```bash
+DEMO_PASSWORD='choose-15-or-more-characters' backend/.venv/bin/python scripts/seed_scottsdale.py golftrip
+```
+
+In PowerShell: `$env:DEMO_PASSWORD='...'; backend\.venv\Scripts\python.exe scripts\seed_scottsdale.py golftrip`.
+
+Sign in at the address shown above as:
+
+| Email (@example.com) | Role |
+|---|---|
+| demo.olivia.morgan | Organizer |
+| demo.alex.carter | Co-organizer |
+| demo.emma.wilson | Financial coordinator |
+| demo.james.anderson | Captain |
+| demo.michael.brooks, demo.sarah.mitchell and six others | Players |
+| demo.sophie.turner | Spectator |
+| demo.gary.palmer | Guest |
+
+Running the script again adds nothing. For a fresh planning copy, use a new database name. The recap is worded by
+Ollama if it is running, and by a plain template otherwise. Trip times are Arizona times, shown in your computer's
+time zone.
 
 ## Tests
 

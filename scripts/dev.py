@@ -130,6 +130,13 @@ def demo(database: str = DEMO_DB) -> None:
     """The built site, API and worker on their own ports, so other running servers are left alone."""
     if not re.fullmatch(r"[a-z][a-z0-9_]{0,62}", database):
         raise SystemExit("Use lowercase letters, digits and underscores for the database name")
+    api, site = "http://127.0.0.1:8010", "http://localhost:4180"
+    sys.path.insert(0, str(ROOT / "tests" / "e2e"))
+    from stack import require_free, stack
+    try:
+        require_free(api, site)  # before building or touching the database
+    except RuntimeError as taken:
+        raise SystemExit(str(taken)) from None
     start()
     create_missing(database)
     env = {**ENV, "POSTGRES_DB": database, "DEMO_WITH_AI": "1"}
@@ -139,10 +146,7 @@ def demo(database: str = DEMO_DB) -> None:
     node("node_modules/typescript/bin/tsc", "-b")
     node("node_modules/vite/bin/vite.js", "build", "--logLevel", "warn")
     os.environ.update(env)
-    sys.path.insert(0, str(ROOT / "tests" / "e2e"))
-    from stack import stack
-    site = "http://localhost:4180"
-    with stack(database=database, api="http://127.0.0.1:8010", site=site, mail=HOME / "mail", log="golftrip-demo.log"):
+    with stack(database=database, api=api, site=site, mail=HOME / "mail", log="golftrip-demo.log"):
         print(f"\nReady: {site}  (stop with Ctrl+C)  pid {os.getpid()}\nSign in as demo.olivia@example.com. "
               f"The password is DEMO_PASSWORD in {ENV_FILE}", flush=True)
         try:

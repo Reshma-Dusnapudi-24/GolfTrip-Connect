@@ -364,9 +364,11 @@ def main() -> int:
             db.execute(delete(RefreshSession).where(RefreshSession.user_id.in_([u.id for u in existing])))
             db.commit()
             if db.scalar(select(Group.id).where(or_(Group.name.like("Demo:%"), Group.name == "Demo Saturday Regulars"), Group.is_active.is_(False))):
-                print("WARNING: the demo group was deactivated, so its trips are hidden. "
-                      "Start the demo with a new database name for a fresh copy.")
-            print("Demo data is already here. Only the demo passwords were refreshed.")
+                print("Note: the built-in 'Demo' sample group was deactivated, so only its sample trips are hidden. "
+                      "Other groups and trips are not affected.")
+            print("Demo data is already here. Only the passwords of the demo accounts were refreshed.")
+            if any(u.email == "demo.olivia.morgan@example.com" for u in existing):
+                print("Scottsdale demonstration (Elite Golf Club): sign in as demo.olivia.morgan@example.com.")
         else:
             users = {k: User(email=f"demo.{k}@example.com", password_hash=hash_password(password), first_name=f, last_name=last,
                              platform_role="operations" if k == "sofia" else None,

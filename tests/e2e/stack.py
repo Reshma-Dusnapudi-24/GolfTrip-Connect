@@ -5,16 +5,35 @@ Ports 8000 and 5173 are left alone, so a developer's own servers keep running.
 """
 
 import os
+import socket
 import subprocess
 import sys
 import time
 import urllib.request
 from contextlib import contextmanager
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 API, SITE = "http://127.0.0.1:8100", "http://localhost:4173"
 MAIL = Path(os.environ.get("TEMP", ".")) / "golftrip-e2e-mail"
+
+
+def require_free(*urls: str) -> None:
+    """Stops before starting anything if something already answers on one of these addresses.
+
+    Without this, a second copy's own server exits while the first one answers the readiness check, so the start
+    looks successful and the browser talks to the other copy, with its database and its password.
+    """
+    for url in urls:
+        address = urlsplit(url)
+        try:
+            with socket.create_connection((address.hostname, address.port), timeout=0.5):
+                pass
+        except OSError:
+            continue
+        raise RuntimeError(f"Port {address.port} is already in use, probably by another copy of this application. "
+                           "Stop it (Ctrl+C in its window) and start again.")
 
 
 class Stack:
@@ -40,6 +59,7 @@ class Stack:
         raise RuntimeError(f"{url} did not start. See {self.log.name}")
 
     def start_api(self):
+        require_free(self.api)
         self._run("api", [sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", self.api.rsplit(":", 1)[1]], ROOT / "backend")
         self._wait("api", f"{self.api}/api/health")
 
@@ -47,6 +67,7 @@ class Stack:
         self._run("worker", [sys.executable, "-m", "app.workers"], ROOT / "backend")
 
     def start_site(self):
+        require_free(self.site)
         self._run("site", ["node", "node_modules/vite/bin/vite.js", "preview", "--port", self.site.rsplit(":", 1)[1], "--bypass-lock",
                            *(["--outDir", self.env["E2E_DIST"]] if self.env.get("E2E_DIST") else [])], ROOT / "frontend")
         self._wait("site", self.site)

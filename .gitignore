@@ -50,3 +50,4 @@ test-results/
 .DS_Store
 Thumbs.db
 *.log
+golftrip-alerts-*.jsonl
